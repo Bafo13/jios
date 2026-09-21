@@ -1,0 +1,97 @@
+{
+  "expo": {
+    "name": "JIOS",
+    "slug": "bafo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "jios",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F1A16"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "co.za.justinteriors.jios",
+      "infoPlist": {
+        "NSCameraUsageDescription": "JIOS requires camera access to capture task completion photos, vehicle checks, and profile photos.",
+        "NSMicrophoneUsageDescription": "JIOS requires microphone access to record voice notes for tasks, issues, and reports.",
+        "NSLocationWhenInUseUsageDescription": "JIOS uses your location for GPS clock-in and geo-fence verification.",
+        "NSFaceIDUsageDescription": "JIOS uses Face ID for faster and more secure login.",
+        "NSPhotoLibraryUsageDescription": "JIOS does not access your photo library for task evidence — all photos must be taken fresh."
+      }
+    },
+    "android": {
+      "package": "co.za.justinteriors.jios",
+      "minSdkVersion": 28,
+      "adaptiveIcon": {
+        "backgroundColor": "#0F1A16",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "VIBRATE",
+        "RECEIVE_BOOT_COMPLETED",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "JIOS requires camera access to capture task completion photos and vehicle checks."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "JIOS uses your location for GPS clock-in verification.",
+          "locationWhenInUsePermission": "JIOS uses your location for GPS clock-in verification."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "JIOS uses Face ID for faster secure login."
+        }
+      ],
+      "expo-splash-screen",
+      "expo-status-bar",
+      "@sentry/react-native"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "updates": {
+      "url": "https://u.expo.dev/c1b2c3d4-e5f6-a7b8-c9d0-e1f2a3b4c5d6"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "112f43d5-a7ed-4712-aac0-f2e5dee83a76"
+      },
+      "router": {}
+    },
+    "owner": "bafo13"
+  }
+}
