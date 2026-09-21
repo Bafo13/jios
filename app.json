@@ -25,10 +25,9 @@
     },
     "android": {
       "package": "co.za.justinteriors.jios",
-      "minSdkVersion": 28,
+      "minSdkVersion": 23,
       "adaptiveIcon": {
-        "backgroundColor": "#0F1A16",
-        "foregroundImage": "./assets/android-icon-foreground.png"
+        "backgroundColor": "#0F1A16"
       },
       "permissions": [
         "CAMERA",
@@ -81,7 +80,7 @@
       "typedRoutes": true
     },
     "updates": {
-      "url": "https://u.expo.dev/c1b2c3d4-e5f6-a7b8-c9d0-e1f2a3b4c5d6"
+      "url": "https://u.expo.dev/112f43d5-a7ed-4712-aac0-f2e5dee83a76"
     },
     "runtimeVersion": {
       "policy": "appVersion"
