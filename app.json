@@ -26,9 +26,6 @@
     "android": {
       "package": "co.za.justinteriors.jios",
       "minSdkVersion": 23,
-      "adaptiveIcon": {
-        "backgroundColor": "#0F1A16"
-      },
       "permissions": [
         "CAMERA",
         "RECORD_AUDIO",
