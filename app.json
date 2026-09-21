@@ -70,8 +70,7 @@
         }
       ],
       "expo-splash-screen",
-      "expo-status-bar",
-      "@sentry/react-native"
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true

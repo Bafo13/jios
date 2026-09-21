@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
-import * as Sentry from '@sentry/react-native';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '../src/contexts/AuthContext';
 import { Colors } from '../src/constants/theme';
@@ -41,17 +40,10 @@ function RootLayoutNav() {
   );
 }
 
-function RootLayout() {
+export default function RootLayout() {
   return (
     <AuthProvider>
       <RootLayoutNav />
     </AuthProvider>
   );
 }
-
-Sentry.init({
-  dsn: process.env.EXPO_PUBLIC_SENTRY_DSN || 'https://mock-dsn@sentry.io/12345',
-  debug: false,
-});
-
-export default Sentry.wrap(RootLayout);
