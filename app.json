@@ -75,17 +75,10 @@
     "experiments": {
       "typedRoutes": true
     },
-    "updates": {
-      "url": "https://u.expo.dev/112f43d5-a7ed-4712-aac0-f2e5dee83a76"
-    },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
     "extra": {
       "eas": {
         "projectId": "112f43d5-a7ed-4712-aac0-f2e5dee83a76"
-      },
-      "router": {}
+      }
     },
     "owner": "bafo13"
   }
