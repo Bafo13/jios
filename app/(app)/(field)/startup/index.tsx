@@ -26,9 +26,9 @@ import type { AttendanceLog, SiteInduction, ToolboxTalk } from '../../../../src/
 let Location: any = null;
 try { Location = require('expo-location'); } catch (e) {}
 
-// Graceful barcode scanner fallback
+// Graceful barcode scanner fallback — uses expo-camera (expo-barcode-scanner is deprecated)
 let BarCodeScanner: any = null;
-try { BarCodeScanner = require('expo-barcode-scanner').BarCodeScanner; } catch (e) {}
+try { BarCodeScanner = require('expo-camera').CameraView; } catch (e) {}
 
 type Step = 'project' | 'clockin' | 'fit' | 'ppe' | 'induction' | 'toolbox' | 'complete';
 
