@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
@@ -10,29 +10,47 @@ export default function BiometricSetupScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const [isSupported, setIsSupported] = useState(false);
+  const [checked, setChecked] = useState(false);
   const [biometricType, setBiometricType] = useState<string>('Biometrics');
 
-  useEffect(() => {
-    checkSupport();
-  }, []);
-
-  const checkSupport = async () => {
-    const hasHardware = await LocalAuthentication.hasHardwareAsync();
-    const isEnrolled = await LocalAuthentication.isEnrolledAsync();
-
-    if (hasHardware && isEnrolled) {
-      setIsSupported(true);
-      const types = await LocalAuthentication.supportedAuthenticationTypesAsync();
-      
-      if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) {
-        setBiometricType('Face ID');
-      } else if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) {
-        setBiometricType('Fingerprint');
-      } else if (types.includes(LocalAuthentication.AuthenticationType.IRIS)) {
-        setBiometricType('Iris Scan');
-      }
-    }
+  const handleSkip = () => {
+    router.replace('/(app)');
   };
+
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      router.replace('/(app)');
+      return;
+    }
+
+    const checkSupport = async () => {
+      try {
+        const hasHardware = await LocalAuthentication.hasHardwareAsync();
+        const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+
+        if (hasHardware && isEnrolled) {
+          setIsSupported(true);
+          const types = await LocalAuthentication.supportedAuthenticationTypesAsync();
+
+          if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) {
+            setBiometricType('Face ID');
+          } else if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) {
+            setBiometricType('Fingerprint');
+          } else if (types.includes(LocalAuthentication.AuthenticationType.IRIS)) {
+            setBiometricType('Iris Scan');
+          }
+        } else {
+          router.replace('/(app)');
+        }
+      } catch {
+        router.replace('/(app)');
+      } finally {
+        setChecked(true);
+      }
+    };
+
+    checkSupport();
+  }, [router]);
 
   const handleEnable = async () => {
     try {
@@ -43,12 +61,11 @@ export default function BiometricSetupScreen() {
       });
 
       if (result.success) {
-        // Save flag in SecureStore to prompt biometric on next launch
-        await SecureStore.setItemAsync('jios_biometric_enabled', 'true');
-        
-        if (user?.phone) {
-          // Store phone for OTP fallback
-          await SecureStore.setItemAsync('jios_phone', user.phone);
+        if (Platform.OS !== 'web') {
+          await SecureStore.setItemAsync('jios_biometric_enabled', 'true');
+          if (user?.phone) {
+            await SecureStore.setItemAsync('jios_phone', user.phone);
+          }
         }
 
         Alert.alert('Enabled', `${biometricType} has been enabled for faster login.`, [
@@ -62,15 +79,7 @@ export default function BiometricSetupScreen() {
     }
   };
 
-  const handleSkip = () => {
-    router.replace('/(app)');
-  };
-
-  if (!isSupported) {
-    // If device doesn't support biometrics or none enrolled, skip automatically
-    useEffect(() => {
-      handleSkip();
-    }, []);
+  if (!checked || !isSupported) {
     return null;
   }
 

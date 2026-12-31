@@ -7,15 +7,17 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from './useAuth';
 import type { AppNotification } from '../types/notificationTypes';
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
+if (Platform.OS !== 'web') {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowAlert: true,
+      shouldPlaySound: true,
+      shouldSetBadge: true,
+      shouldShowBanner: true,
+      shouldShowList: true,
+    }),
+  });
+}
 
 export function useNotifications() {
   const { user } = useAuth();
@@ -23,8 +25,10 @@ export function useNotifications() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [criticalAlerts, setCriticalAlerts] = useState<AppNotification[]>([]);
 
-  // Request permissions & get token
+  // Request permissions & get token (native push only; web uses Realtime critical alert overlay)
   const registerForPushNotificationsAsync = async () => {
+    if (Platform.OS === 'web') return undefined;
+
     let token;
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {

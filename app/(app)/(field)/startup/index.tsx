@@ -13,7 +13,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Alert,
-  Switch,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Colors, Spacing, Radius, TextStyles } from '../../../../src/constants/theme';
@@ -268,7 +268,7 @@ export default function DailyStartupScreen() {
           )}
         </TouchableOpacity>
 
-        {BarCodeScanner && (
+        {BarCodeScanner && Platform.OS !== 'web' && (
           <TouchableOpacity style={styles.secondaryBtn} onPress={() => setShowQrScanner(true)}>
             <Text style={styles.secondaryBtnText}>📷 Scan QR Code Instead</Text>
           </TouchableOpacity>

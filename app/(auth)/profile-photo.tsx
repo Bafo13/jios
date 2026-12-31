@@ -1,7 +1,8 @@
 import { useState, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Image, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as ImagePicker from 'expo-image-picker';
 import { Colors, Spacing, TextStyles, Radius } from '../../src/constants/theme';
 import { supabase } from '../../src/lib/supabase';
 import { useAuth } from '../../src/hooks/useAuth';
@@ -18,11 +19,26 @@ export default function ProfilePhotoScreen() {
   const [uploading, setUploading] = useState(false);
   const cameraRef = useRef<CameraView | null>(null);
 
-  if (!permission) {
+  const handlePickWebPhoto = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.7,
+      });
+      if (!result.canceled && result.assets?.[0]) {
+        setPhotoUri(result.assets[0].uri);
+        setCaptureState('captured');
+      }
+    } catch {
+      Alert.alert('Error', 'Could not select image.');
+    }
+  };
+
+  if (!permission && Platform.OS !== 'web') {
     return <View style={styles.container} />;
   }
 
-  if (!permission.granted) {
+  if (Platform.OS !== 'web' && !permission?.granted) {
     return (
       <View style={styles.container}>
         <View style={styles.header}>
@@ -117,9 +133,11 @@ export default function ProfilePhotoScreen() {
         {captureState === 'none' && (
           <TouchableOpacity 
             style={styles.placeholderBox} 
-            onPress={() => setCaptureState('capturing')}
+            onPress={() => (Platform.OS === 'web' ? handlePickWebPhoto() : setCaptureState('capturing'))}
           >
-            <Text style={TextStyles.labelLg}>Open Camera</Text>
+            <Text style={[TextStyles.labelLg, { color: Colors.textPrimary }]}>
+              {Platform.OS === 'web' ? 'Select Profile Photo' : 'Open Camera'}
+            </Text>
           </TouchableOpacity>
         )}
 

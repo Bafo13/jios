@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, ActivityIndicator, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Colors, Spacing, TextStyles, Radius } from '../../../../src/constants/theme';
 import { useDelivery } from '../../../../src/hooks/useDelivery';
@@ -22,7 +22,7 @@ export default function DriverHandoverScreen() {
 
   const handleHandover = async () => {
     if (!signature) {
-      alert('Driver signature is required.');
+      Alert.alert('Signature Required', 'Driver signature is required.');
       return;
     }
 

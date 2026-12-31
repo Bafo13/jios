@@ -4,6 +4,7 @@
 // Handles offline queue integration via syncQueue
 // ============================================================
 
+import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system';
 import { supabase } from './supabase';
 
@@ -21,7 +22,33 @@ export async function uploadFile(
   bucket: UploadBucket,
   pathPrefix: string // e.g. 'tasks/uuid' or 'snags/uuid'
 ): Promise<UploadResult> {
-  // Read file as base64
+  const timestamp = Date.now();
+
+  if (Platform.OS === 'web') {
+    const response = await fetch(localUri);
+    const blob = await response.blob();
+    const mime = blob.type || (bucket === 'voice-notes' ? 'audio/webm' : 'image/jpeg');
+    const extFromMime = mime.split('/')[1]?.split(';')[0] || 'jpg';
+    const fileName = `${timestamp}.${extFromMime}`;
+    const storagePath = `${pathPrefix}/${fileName}`;
+
+    const { error } = await supabase.storage
+      .from(bucket)
+      .upload(storagePath, blob, {
+        contentType: mime,
+        upsert: false,
+      });
+
+    if (error) throw error;
+
+    const { data: { publicUrl } } = supabase.storage
+      .from(bucket)
+      .getPublicUrl(storagePath);
+
+    return { url: publicUrl, path: storagePath };
+  }
+
+  // Read file as base64 on native
   const base64 = await FileSystem.readAsStringAsync(localUri, {
     encoding: FileSystem.EncodingType.Base64,
   });
@@ -35,7 +62,6 @@ export async function uploadFile(
     : 'image/jpeg';
 
   // Build unique storage path
-  const timestamp = Date.now();
   const fileName = `${timestamp}.${ext === 'm4a' || ext === 'caf' ? 'm4a' : 'jpg'}`;
   const storagePath = `${pathPrefix}/${fileName}`;
 

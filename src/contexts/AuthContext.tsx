@@ -159,11 +159,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [fetchUserProfile]);
 
-  // Derive role and permissions from the current session JWT
-  const { role, permissions } = useMemo(
+  // Derive role and permissions from the current session JWT (fallback to DB profile role)
+  const { role: jwtRole, permissions } = useMemo(
     () => extractJiosClaims(session),
     [session]
   );
+  const role = jwtRole ?? user?.role ?? null;
 
   // hasP — Director always returns true (bypasses all flag checks per spec)
   const hasP = useCallback(

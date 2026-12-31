@@ -3,6 +3,8 @@
 // 8pt grid system — consistent throughout all 168 screens
 // ============================================================
 
+import { Platform } from 'react-native';
+
 export const Spacing = {
   // Base scale
   px: 1,
@@ -26,8 +28,8 @@ export const Spacing = {
   // Named semantic slots
   screenPaddingH: 16,         // horizontal screen padding
   screenPaddingV: 24,         // vertical screen padding
-  safeAreaTop: 52,            // safe area — applied ONCE at layout wrapper (spec)
-  safeAreaBottom: 34,         // safe area bottom — for devices with home indicator
+  safeAreaTop: Platform.OS === 'web' ? 16 : 52,            // safe area — applied ONCE at layout wrapper (spec)
+  safeAreaBottom: Platform.OS === 'web' ? 0 : 34,         // safe area bottom — for devices with home indicator
   cardPadding: 16,
   cardGap: 12,
   sectionGap: 24,

@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as LocalAuthentication from 'expo-local-authentication';
-import * as SecureStore from 'expo-secure-store';
 import { Colors, Spacing, TextStyles, Radius } from '../../src/constants/theme';
 import { useAuth } from '../../src/hooks/useAuth';
 
@@ -15,8 +14,12 @@ export default function BiometricScreen() {
   const [bioState, setBioState] = useState<BiometricState>('idle');
   const [failures, setFailures] = useState(0);
 
-  // We automatically trigger biometric scan on mount
+  // We automatically trigger biometric scan on mount (skip straight to login on web)
   useEffect(() => {
+    if (Platform.OS === 'web') {
+      router.replace('/(auth)/login');
+      return;
+    }
     handleScan();
   }, []);
 
@@ -60,12 +63,9 @@ export default function BiometricScreen() {
   };
 
   const fallbackToOtp = async () => {
-    // Try to get the stored email from a previous session
-    const storedEmail = await SecureStore.getItemAsync('jios_email');
-    
     Alert.alert(
       'Biometric Failed',
-      'Please login using your email address and OTP.',
+      'Please login using your email address and password.',
       [
         { 
           text: 'OK', 

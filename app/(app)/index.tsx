@@ -1,17 +1,17 @@
 import { useEffect } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/hooks/useAuth';
-import { UserRoles, Colors } from '../../src/constants/theme';
+import { UserRoles, Colors, Spacing, Radius, TextStyles } from '../../src/constants/theme';
 
 export default function RoleRouter() {
-  const { role, isLoading } = useAuth();
+  const { role, isLoading, signOut } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (isLoading) return;
 
-    // Route to the appropriate role-based home screen based on JWT role claim
+    // Route to the appropriate role-based home screen based on JWT/profile role claim
     switch (role) {
       case UserRoles.DIRECTOR:
         router.replace('/(app)/(director)');
@@ -29,10 +29,26 @@ export default function RoleRouter() {
         router.replace('/(app)/(driver)');
         break;
       default:
-        // Fallback for unexpected roles, just stay here or show an error
         break;
     }
   }, [role, isLoading, router]);
+
+  if (!isLoading && !role) {
+    return (
+      <View style={{ flex: 1, backgroundColor: Colors.background, justifyContent: 'center', alignItems: 'center', padding: Spacing[6] }}>
+        <Text style={[TextStyles.h2, { color: Colors.textPrimary, marginBottom: Spacing[2] }]}>Account Role Not Set</Text>
+        <Text style={[TextStyles.body, { color: Colors.textSecondary, textAlign: 'center', marginBottom: Spacing[6] }]}>
+          Your profile does not have an assigned role yet. Please contact your administrator or sign out.
+        </Text>
+        <TouchableOpacity
+          onPress={signOut}
+          style={{ backgroundColor: Colors.accent, paddingHorizontal: Spacing[6], paddingVertical: Spacing[3], borderRadius: Radius.md }}
+        >
+          <Text style={[TextStyles.labelLg, { color: Colors.textInverse }]}>Sign Out</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background, justifyContent: 'center', alignItems: 'center' }}>

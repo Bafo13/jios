@@ -71,6 +71,8 @@ export default function LoginScreen() {
             value={password}
             onChangeText={setPassword}
             editable={!loading}
+            returnKeyType="go"
+            onSubmitEditing={handleLogin}
           />
         </View>
 

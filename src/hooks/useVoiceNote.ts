@@ -44,6 +44,14 @@ export function useVoiceNote() {
   // ── Recording ───────────────────────────────────────────────
 
   const startRecording = useCallback(async () => {
+    if (!Audio) {
+      Alert.alert(
+        'Audio Unavailable',
+        'Voice recording is not supported in this browser or device.'
+      );
+      return;
+    }
+
     try {
       const { granted } = await Audio.requestPermissionsAsync();
       if (!granted) {
@@ -128,7 +136,7 @@ export function useVoiceNote() {
 
   const playVoiceNote = useCallback(async (playUri?: string) => {
     const targetUri = playUri ?? uri;
-    if (!targetUri) return;
+    if (!targetUri || !Audio) return;
 
     try {
       // Stop any current playback

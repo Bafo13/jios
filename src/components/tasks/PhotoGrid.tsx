@@ -12,11 +12,12 @@ import {
   TouchableOpacity,
   Image,
   Modal,
-  Dimensions,
   ScrollView,
   StatusBar,
-  SafeAreaView,
+  Platform,
+  useWindowDimensions,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, Spacing, Radius } from '../../constants/theme';
 
 interface PhotoGridProps {
@@ -27,9 +28,6 @@ interface PhotoGridProps {
   maxPhotos?: number;
 }
 
-const { width: SCREEN_W } = Dimensions.get('window');
-const THUMB_SIZE = (SCREEN_W - Spacing.screenPaddingH * 2 - Spacing[3] * 2) / 3;
-
 export function PhotoGrid({
   photos,
   referencePhoto,
@@ -39,6 +37,9 @@ export function PhotoGrid({
 }: PhotoGridProps) {
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [comparisonMode, setComparisonMode] = useState(false);
+  const { width: windowWidth } = useWindowDimensions();
+  const containerWidth = Platform.OS === 'web' ? Math.min(windowWidth, 768) : windowWidth;
+  const thumbSize = (containerWidth - Spacing.screenPaddingH * 2 - Spacing[3] * 2) / 3;
 
   const allPhotos = photos;
 
@@ -64,7 +65,7 @@ export function PhotoGrid({
           >
             <Image
               source={{ uri }}
-              style={styles.thumb}
+              style={[styles.thumb, { width: thumbSize, height: thumbSize }]}
               resizeMode="cover"
             />
             {index === 0 && referencePhoto && showComparison && (
@@ -77,7 +78,7 @@ export function PhotoGrid({
 
         {/* Add photo button */}
         {onAddPhoto && photos.length < maxPhotos && (
-          <TouchableOpacity style={styles.addBtn} onPress={onAddPhoto}>
+          <TouchableOpacity style={[styles.addBtn, { width: thumbSize, height: thumbSize }]} onPress={onAddPhoto}>
             <Text style={styles.addIcon}>📷</Text>
             <Text style={styles.addLabel}>Add</Text>
           </TouchableOpacity>
@@ -100,11 +101,11 @@ export function PhotoGrid({
             horizontal
             pagingEnabled
             showsHorizontalScrollIndicator={false}
-            contentOffset={{ x: (viewerIndex ?? 0) * SCREEN_W, y: 0 }}
+            contentOffset={{ x: (viewerIndex ?? 0) * windowWidth, y: 0 }}
           >
             {allPhotos.map((uri, i) => (
-              <View key={i} style={[styles.viewerPage, { width: SCREEN_W }]}>
-                <Image source={{ uri }} style={styles.viewerImage} resizeMode="contain" />
+              <View key={i} style={[styles.viewerPage, { width: windowWidth }]}>
+                <Image source={{ uri }} style={[styles.viewerImage, { width: windowWidth }]} resizeMode="contain" />
               </View>
             ))}
           </ScrollView>
@@ -163,8 +164,6 @@ const styles = StyleSheet.create({
     gap: Spacing[3],
   },
   thumb: {
-    width: THUMB_SIZE,
-    height: THUMB_SIZE,
     borderRadius: Radius.md,
     backgroundColor: Colors.surfaceElevated,
   },
@@ -183,8 +182,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   addBtn: {
-    width: THUMB_SIZE,
-    height: THUMB_SIZE,
     borderRadius: Radius.md,
     borderWidth: 1.5,
     borderColor: Colors.surfaceBorder,
@@ -223,7 +220,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   viewerImage: {
-    width: SCREEN_W,
     height: '100%',
   },
 

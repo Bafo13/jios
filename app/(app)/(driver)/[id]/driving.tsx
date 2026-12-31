@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Colors, Spacing, TextStyles, Radius } from '../../../../src/constants/theme';
 import { useDelivery } from '../../../../src/hooks/useDelivery';
@@ -12,31 +13,35 @@ export default function DrivingScreen() {
   
   const [eta] = useState('14:30'); // Mock ETA
   const [destination] = useState('123 Construction Site Rd'); // Mock Destination
-  const [isNearDestination, setIsNearDestination] = useState(false);
+  const [isNearDestination, setIsNearDestination] = useState(Platform.OS === 'web');
 
   useEffect(() => {
-    let locationSubscription: Location.LocationSubscription;
+    let locationSubscription: Location.LocationSubscription | null = null;
 
     const startTracking = async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') return;
-
-      locationSubscription = await Location.watchPositionAsync(
-        {
-          accuracy: Location.Accuracy.High,
-          timeInterval: 10000,
-          distanceInterval: 50,
-        },
-        (location) => {
-          logGpsEvent(id, location.coords.latitude, location.coords.longitude, 'in_transit');
-          
-          // Mock proximity check - randomly enable the arrived button for testing
-          // In real app, calculate distance to project coordinates
-          if (!isNearDestination) {
-            setIsNearDestination(true); 
-          }
+      try {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') {
+          setIsNearDestination(true);
+          return;
         }
-      );
+
+        locationSubscription = await Location.watchPositionAsync(
+          {
+            accuracy: Location.Accuracy.High,
+            timeInterval: 10000,
+            distanceInterval: 50,
+          },
+          (location) => {
+            logGpsEvent(id, location.coords.latitude, location.coords.longitude, 'in_transit');
+            if (!isNearDestination) {
+              setIsNearDestination(true);
+            }
+          }
+        );
+      } catch {
+        setIsNearDestination(true);
+      }
     };
 
     startTracking();

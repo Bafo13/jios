@@ -4,6 +4,7 @@
 // ============================================================
 
 import { useState, useCallback, useEffect } from 'react';
+import { Alert } from 'react-native';
 import { Audio } from 'expo-av';
 import { useStorage } from './useStorage';
 
@@ -27,7 +28,7 @@ export function useAudio() {
     try {
       const permission = await Audio.requestPermissionsAsync();
       if (permission.status !== 'granted') {
-        alert('Permission to access microphone is required!');
+        Alert.alert('Microphone Permission', 'Permission to access microphone is required.');
         return;
       }
       await Audio.setAudioModeAsync({
